@@ -1,0 +1,224 @@
+// Money Mind — Prisma Schema
+// Run `npx prisma migrate dev --name init` after configuring DATABASE_URL
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ---------------------------------------------------------------------------
+// ENUMS
+// ---------------------------------------------------------------------------
+
+enum CategoryType {
+  INCOME
+  EXPENSE
+}
+
+enum TransactionType {
+  INCOME
+  EXPENSE
+  TRANSFER
+}
+
+enum BankType {
+  BANK
+  CASH
+  SAVINGS
+  WALLET
+  INVESTMENT
+  GOAL
+  OTHER
+}
+
+enum InvestmentType {
+  SIP
+  MUTUAL_FUND
+  STOCK
+  FIXED_DEPOSIT
+  RECURRING_DEPOSIT
+  GOLD
+  CRYPTO
+  OTHER
+}
+
+// ---------------------------------------------------------------------------
+// USER + AUTH
+// ---------------------------------------------------------------------------
+
+model User {
+  id                   String    @id @default(uuid())
+  email                String    @unique
+  password             String
+  name                 String
+  resetToken           String?
+  resetTokenExpiry     DateTime?
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+
+  financialPeriods FinancialPeriod[]
+  banks            Bank[]
+  categories       Category[]
+  transactions     Transaction[]
+  goals            Goal[]
+  investments      Investment[]
+
+  @@map("users")
+}
+
+// ---------------------------------------------------------------------------
+// FINANCIAL PERIODS  (the core concept of the app)
+// ---------------------------------------------------------------------------
+
+model FinancialPeriod {
+  id        String   @id @default(uuid())
+  userId    String
+  name      String   // e.g. "Aug 2026 Salary"
+  startDate DateTime // e.g. 2026-07-07
+  endDate   DateTime // e.g. 2026-08-06
+  isClosed  Boolean  @default(false) // optional: lock past periods
+  createdAt DateTime @default(now())
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions Transaction[]
+  investments  Investment[]
+
+  @@unique([userId, startDate])
+  @@index([userId, startDate])
+  @@map("financial_periods")
+}
+
+// ---------------------------------------------------------------------------
+// BANKS / CASH / WALLETS  (money "containers")
+// ---------------------------------------------------------------------------
+
+model Bank {
+  id        String   @id @default(uuid())
+  userId    String
+  name      String   // "SBI", "Axis", "Cash", "Savings"
+  type      BankType @default(BANK)
+  balance   Decimal  @default(0) @db.Decimal(14, 2)
+  color     String   @default("#6366F1")
+  icon      String   @default("wallet")
+  investmentType InvestmentType?
+  notes     String?
+  isArchived Boolean @default(false)
+  createdAt DateTime @default(now())
+
+  user             User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactionsFrom Transaction[] @relation("TransferFrom")
+  transactionsTo   Transaction[] @relation("TransferTo")
+  transactions     Transaction[] @relation("BankTransaction")
+  investments      Investment[]
+
+  @@unique([userId, name])
+  @@map("banks")
+}
+
+// ---------------------------------------------------------------------------
+// CATEGORIES  (income sources + expense categories, user-defined)
+// ---------------------------------------------------------------------------
+
+model Category {
+  id           String       @id @default(uuid())
+  userId       String
+  name         String
+  type         CategoryType
+  color        String       @default("#22C55E")
+  icon         String       @default("tag")
+  // Only meaningful for EXPENSE categories: monthly budget limit applied
+  // to every financial period unless overridden.
+  budgetLimit  Decimal?     @db.Decimal(14, 2)
+  isArchived   Boolean      @default(false)
+  createdAt    DateTime     @default(now())
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions Transaction[]
+
+  @@unique([userId, name, type])
+  @@map("categories")
+}
+
+// ---------------------------------------------------------------------------
+// TRANSACTIONS  (income, expense, or transfer between banks)
+// ---------------------------------------------------------------------------
+
+model Transaction {
+  id                String          @id @default(uuid())
+  userId            String
+  financialPeriodId String
+  type              TransactionType
+  amount            Decimal         @db.Decimal(14, 2)
+  description       String?
+  date              DateTime        @default(now())
+  createdAt         DateTime        @default(now())
+
+  // INCOME / EXPENSE use categoryId + bankId (which account it hit)
+  categoryId String?
+  bankId     String?
+
+  // TRANSFER uses bankFromId -> bankToId, categoryId is null
+  bankFromId String?
+  bankToId   String?
+
+  user            User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  financialPeriod FinancialPeriod @relation(fields: [financialPeriodId], references: [id], onDelete: Cascade)
+  category        Category?       @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  bank            Bank?           @relation("BankTransaction", fields: [bankId], references: [id], onDelete: SetNull)
+  bankFrom        Bank?           @relation("TransferFrom", fields: [bankFromId], references: [id], onDelete: SetNull)
+  bankTo          Bank?           @relation("TransferTo", fields: [bankToId], references: [id], onDelete: SetNull)
+
+  @@index([userId, financialPeriodId])
+  @@index([userId, date])
+  @@map("transactions")
+}
+
+// ---------------------------------------------------------------------------
+// GOALS
+// ---------------------------------------------------------------------------
+
+model Goal {
+  id            String    @id @default(uuid())
+  userId        String
+  name          String
+  targetAmount  Decimal   @db.Decimal(14, 2)
+  currentAmount Decimal   @default(0) @db.Decimal(14, 2)
+  color         String    @default("#F59E0B")
+  icon          String    @default("target")
+  targetDate    DateTime?
+  notes         String?
+  isAchieved    Boolean   @default(false)
+  createdAt     DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("goals")
+}
+
+// ---------------------------------------------------------------------------
+// INVESTMENTS
+// ---------------------------------------------------------------------------
+
+model Investment {
+  id                String         @id @default(uuid())
+  userId            String
+  financialPeriodId String?
+  bankId            String?
+  name              String         // "Nifty 50 Index Fund", "HDFC SIP"
+  type              InvestmentType
+  amountInvested    Decimal        @db.Decimal(14, 2)
+  currentValue      Decimal?       @db.Decimal(14, 2)
+  date              DateTime       @default(now())
+  notes             String?
+  createdAt         DateTime       @default(now())
+
+  user            User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  financialPeriod FinancialPeriod? @relation(fields: [financialPeriodId], references: [id], onDelete: SetNull)
+  bank            Bank?            @relation(fields: [bankId], references: [id], onDelete: SetNull)
+
+  @@map("investments")
+}

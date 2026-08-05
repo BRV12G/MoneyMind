@@ -1,0 +1,30 @@
+# Local Postgres + pgAdmin for development
+version: "3.9"
+services:
+  postgres:
+    image: postgres:16
+    container_name: moneymind-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: moneymind
+      POSTGRES_PASSWORD: moneymind
+      POSTGRES_DB: moneymind
+    ports:
+      - "5432:5432"
+    volumes:
+      - moneymind_pgdata:/var/lib/postgresql/data
+
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: moneymind-pgadmin
+    restart: unless-stopped
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@moneymind.local
+      PGADMIN_DEFAULT_PASSWORD: admin
+    ports:
+      - "5050:80"
+    depends_on:
+      - postgres
+
+volumes:
+  moneymind_pgdata:

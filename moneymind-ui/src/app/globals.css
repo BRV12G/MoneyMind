@@ -1,0 +1,271 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* =========================================================================
+   MONEY MIND — DESIGN TOKENS
+   -------------------------------------------------------------------------
+   Every color in the app is driven from these CSS variables (HSL, written
+   as "H S% L%" so Tailwind can compose them with opacity modifiers, e.g.
+   bg-primary/10). To re-theme the whole product, change the values here —
+   nothing else needs to change.
+
+   Quick reference (light mode) — swap any of these to re-skin the app:
+     --primary   : #4F46E5  Indigo — trust, main actions, links
+     --secondary : #10B981  Emerald — "money" accent, growth
+     --accent    : #F59E0B  Amber — highlights, streaks, energy
+     --income    : #16A34A  Green  — money coming in
+     --expense   : #E11D48  Rose   — money going out
+     --transfer  : #2563EB  Blue   — money moving between accounts
+   ========================================================================= */
+
+@layer base {
+  :root {
+    --font-sans: 'Inter', system-ui, sans-serif;
+    --font-display: 'Lexend', 'Inter', system-ui, sans-serif;
+    --radius: 0.75rem;
+
+    /* Base surfaces */
+    --background: 210 40% 98%;
+    --foreground: 222 47% 11%;
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 11%;
+    --border: 214 32% 91%;
+    --input: 214 32% 91%;
+    --ring: 243 75% 59%;
+
+    --muted: 210 40% 96%;
+    --muted-foreground: 215 16% 47%;
+
+    /* Brand — PRIMARY (Indigo) */
+    --primary: 243 75% 59%;
+    --primary-foreground: 0 0% 100%;
+    --primary-50: 226 100% 97%;
+    --primary-100: 226 100% 94%;
+    --primary-600: 244 66% 51%;
+    --primary-700: 245 58% 41%;
+
+    /* Brand — SECONDARY (Emerald) */
+    --secondary: 160 84% 39%;
+    --secondary-foreground: 0 0% 100%;
+
+    /* Brand — ACCENT (Amber) */
+    --accent: 38 92% 50%;
+    --accent-foreground: 24 60% 15%;
+
+    /* Semantic money colors — used consistently across the whole app */
+    --income: 142 71% 35%;
+    --income-foreground: 0 0% 100%;
+    --income-soft: 141 79% 94%;
+
+    --expense: 350 89% 47%;
+    --expense-foreground: 0 0% 100%;
+    --expense-soft: 351 100% 96%;
+
+    --transfer: 221 83% 53%;
+    --transfer-foreground: 0 0% 100%;
+    --transfer-soft: 214 95% 95%;
+
+    --warning: 38 92% 50%;
+    --warning-foreground: 24 60% 15%;
+    --warning-soft: 48 96% 89%;
+
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+  }
+
+  .dark {
+    --background: 222 47% 7%;
+    --foreground: 210 40% 96%;
+    --card: 221 39% 11%;
+    --card-foreground: 210 40% 96%;
+    --border: 217 33% 17%;
+    --input: 217 33% 17%;
+    --ring: 239 84% 67%;
+
+    --muted: 217 33% 17%;
+    --muted-foreground: 215 20% 65%;
+
+    --primary: 239 84% 67%;
+    --primary-foreground: 0 0% 100%;
+    --primary-50: 226 60% 16%;
+    --primary-100: 226 55% 20%;
+    --primary-600: 239 84% 67%;
+    --primary-700: 239 70% 75%;
+
+    --secondary: 160 70% 45%;
+    --secondary-foreground: 0 0% 100%;
+
+    --accent: 38 92% 55%;
+    --accent-foreground: 24 60% 12%;
+
+    --income: 142 60% 45%;
+    --income-foreground: 0 0% 100%;
+    --income-soft: 142 40% 15%;
+
+    --expense: 350 80% 60%;
+    --expense-foreground: 0 0% 100%;
+    --expense-soft: 350 45% 18%;
+
+    --transfer: 221 83% 65%;
+    --transfer-foreground: 0 0% 100%;
+    --transfer-soft: 221 45% 18%;
+
+    --warning: 38 92% 55%;
+    --warning-foreground: 24 60% 12%;
+    --warning-soft: 38 45% 18%;
+
+    --destructive: 0 70% 55%;
+    --destructive-foreground: 0 0% 100%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+  }
+  h1, h2, h3, h4 {
+    @apply font-display tracking-tight;
+  }
+}
+
+@layer utilities {
+  .scrollbar-thin::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    @apply bg-border rounded-full;
+  }
+}
+
+.money-grid {
+  color: hsl(var(--foreground));
+  font-family: var(--font-sans);
+  font-size: 15px;
+}
+
+.money-grid .ag-root-wrapper,
+.money-grid .ag-root,
+.money-grid .ag-header,
+.money-grid .ag-body-viewport,
+.money-grid .ag-center-cols-viewport,
+.money-grid .ag-center-cols-container {
+  background: transparent;
+}
+
+.money-grid .ag-root-wrapper {
+  border: 0;
+}
+
+.money-grid .ag-header {
+  border-bottom: 1px solid hsl(var(--border));
+}
+
+.money-grid .ag-header-cell {
+  padding: 0 24px;
+}
+
+.money-grid .ag-header-cell::after {
+  background: hsl(var(--border));
+  content: '';
+  height: 22px;
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 2px;
+}
+
+.money-grid .ag-header-cell:last-child::after {
+  display: none;
+}
+
+.money-grid .ag-header-cell-resize {
+  cursor: col-resize;
+  right: -5px;
+  width: 10px;
+  z-index: 2;
+}
+
+.money-grid .ag-header-cell-resize::after {
+  background: hsl(var(--muted-foreground) / 0.35);
+  content: '';
+  height: 22px;
+  left: 4px;
+  opacity: 0;
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 2px;
+}
+
+.money-grid .ag-header-cell:hover .ag-header-cell-resize::after,
+.money-grid .ag-header-cell-resizing .ag-header-cell-resize::after {
+  opacity: 1;
+}
+
+.money-grid .ag-header-cell-label {
+  align-items: center;
+  gap: 10px;
+}
+
+.money-grid .ag-header-cell-text {
+  color: hsl(var(--foreground));
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.money-grid .ag-icon {
+  color: hsl(var(--primary));
+}
+
+.money-grid .ag-row {
+  background: transparent;
+  border-bottom: 1px solid hsl(var(--border));
+}
+
+.money-grid .ag-row-hover {
+  background: hsl(var(--muted) / 0.55);
+}
+
+.money-grid .ag-row.money-row-income {
+  background: hsl(var(--income-soft) / 0.45);
+}
+
+.money-grid .ag-row.money-row-expense {
+  background: hsl(var(--expense-soft) / 0.45);
+}
+
+.money-grid .ag-row.money-row-transfer {
+  background: hsl(var(--transfer-soft) / 0.45);
+}
+
+.money-grid .ag-row.money-row-income.ag-row-hover,
+.money-grid .ag-row.money-row-expense.ag-row-hover,
+.money-grid .ag-row.money-row-transfer.ag-row-hover {
+  background: hsl(var(--muted));
+}
+
+.money-grid .ag-cell {
+  align-items: center;
+  border: 0;
+  display: flex;
+  line-height: 1.35;
+  padding: 0 24px;
+}
+
+.money-grid .ag-cell-value {
+  width: 100%;
+}
+
+.money-grid .ag-paging-panel {
+  border-top: 1px solid hsl(var(--border));
+  color: hsl(var(--muted-foreground));
+  font-size: 13px;
+  min-height: 48px;
+}
