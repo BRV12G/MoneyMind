@@ -34,6 +34,8 @@ export default function DashboardPage() {
 
   useEffect(() => {
   if (!selectedPeriodId) return;
+  setSummary(null);
+  setBudgets([]);
 
   let cancelled = false;
 
