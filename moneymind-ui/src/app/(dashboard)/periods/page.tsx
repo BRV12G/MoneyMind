@@ -11,6 +11,7 @@ import { DataGrid } from '@/components/ui/data-grid';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { formatDate } from '@/lib/utils';
+import { useLayout } from '@/components/layout/layout-provider';
 
 function toInputDate(date: Date | string) {
   return new Date(date).toISOString().slice(0, 10);
@@ -40,6 +41,7 @@ export default function PeriodsPage() {
   const [closePrevious, setClosePrevious] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { collapsed } = useLayout();
 
   const sortedPeriods = useMemo(
     () => [...periods].sort((a, b) => new Date(b.startDate).getTime() - new Date(a.startDate).getTime()),
@@ -51,19 +53,19 @@ export default function PeriodsPage() {
       {
         headerName: 'Period name',
         field: 'name',
-        minWidth: 260,
-        flex: 1.4,
+        minWidth: 220,
+        flex: 1.5,
       },
       {
         headerName: 'Start date',
         field: 'startDate',
-        minWidth: 180,
+        minWidth: 140,
         valueFormatter: ({ value }) => (value ? formatDate(value) : ''),
       },
       {
         headerName: 'End date',
         field: 'endDate',
-        minWidth: 180,
+        minWidth: 140,
         valueFormatter: ({ value }) => (value ? formatDate(value) : ''),
       },
       {
@@ -167,20 +169,20 @@ export default function PeriodsPage() {
   }
 
   return (
-    <div className="max-w-5xl mx-auto px-6 lg:px-10 py-8 space-y-6">
-      <div className="flex items-center justify-between gap-4">
+    <div className="w-full max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8 space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-lg bg-primary-50 text-primary flex items-center justify-center">
             <CalendarRange className="w-5 h-5" />
           </div>
           <div>
-            <h1 className="text-2xl font-display font-semibold">Financial Periods</h1>
+            <h1 className="text-xl sm:text-2xl font-display font-semibold">Financial Periods</h1>
             <p className="text-sm text-muted-foreground mt-1">
               Create one salary cycle for each month based on when your salary actually arrives.
             </p>
           </div>
         </div>
-        <Button onClick={showForm ? closeForm : startCreate}>
+        <Button onClick={showForm ? closeForm : startCreate} className="w-full sm:w-auto">
           {showForm ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
           {showForm ? 'Close' : 'New period'}
         </Button>
@@ -190,7 +192,7 @@ export default function PeriodsPage() {
         <Card>
           <CardContent className="p-6">
             <form onSubmit={onSubmit} className="space-y-4">
-              <div className="grid md:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
                 <div className="space-y-2">
                   <Label htmlFor="name">Period name</Label>
                   <Input id="name" required value={name} onChange={(e) => setName(e.target.value)} />
@@ -212,7 +214,7 @@ export default function PeriodsPage() {
               </div>
 
               {!editingPeriod && (
-                <label className="flex items-center gap-2 text-sm text-muted-foreground">
+              <label className="flex items-start gap-2 text-sm text-muted-foreground">
                   <input
                     type="checkbox"
                     checked={closePrevious}
@@ -225,13 +227,13 @@ export default function PeriodsPage() {
 
               {error && <p className="text-sm text-destructive bg-expense-soft rounded-lg px-3 py-2">{error}</p>}
 
-              <div className="flex gap-2">
-                <Button type="submit" disabled={submitting}>
+              <div className="flex flex-col sm:flex-row gap-2">
+                <Button type="submit" className="w-full sm:w-auto" disabled={submitting}>
                   {editingPeriod ? <Edit2 className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
                   {submitting ? 'Saving...' : editingPeriod ? 'Save period' : 'Create period'}
                 </Button>
                 {editingPeriod && (
-                  <Button type="button" variant="outline" onClick={closeForm}>
+                  <Button type="button" variant="outline"  className="w-full sm:w-auto" onClick={closeForm}>
                     Cancel
                   </Button>
                 )}
@@ -250,7 +252,17 @@ export default function PeriodsPage() {
             </p>
           )}
           {!loading && sortedPeriods.length > 0 && (
-            <DataGrid rows={sortedPeriods} columns={columns} height={Math.min(620, 112 + sortedPeriods.length * 72)} />
+            <div className="overflow-x-auto">
+              <DataGrid
+                rows={sortedPeriods}
+                columns={columns}
+                height={
+                  collapsed
+                    ? Math.min(700, 112 + sortedPeriods.length * 72)
+                    : Math.min(620, 112 + sortedPeriods.length * 72)
+                }
+              />
+            </div>
           )}
         </CardContent>
       </Card>

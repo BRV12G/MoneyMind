@@ -11,6 +11,7 @@ import { DataGrid } from '@/components/ui/data-grid';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { cn, formatCurrency, formatDate } from '@/lib/utils';
+import { useLayout } from '@/components/layout/layout-provider';
 
 const TYPE_META: Record<TransactionType, { label: string; icon: any; tone: string }> = {
   INCOME: { label: 'Income', icon: ArrowUpRight, tone: 'income' },
@@ -35,6 +36,7 @@ export default function TransactionsPage() {
   const [selectedPeriodId, setSelectedPeriodId] = useState('');
   const [showForm, setShowForm] = useState(false);
   const [loading, setLoading] = useState(true);
+  const { collapsed } = useLayout();
 
   const selectedPeriod = periods.find((period) => period.id === selectedPeriodId);
 
@@ -43,16 +45,16 @@ export default function TransactionsPage() {
       {
         headerName: 'Date',
         field: 'date',
-        minWidth: 170,
+        minWidth: 140,
         valueFormatter: ({ value }) => (value ? formatDate(value) : ''),
       },
       {
         headerName: 'Details',
-        minWidth: 260,
-        flex: 1.8,
+        minWidth: 220,
+        flex: 2,
         valueGetter: ({ data }) => (data ? transactionLabel(data) : ''),
         cellRenderer: ({ data }: { data: Transaction }) => (
-          <div className="flex min-w-0 items-center gap-3">
+          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <div
               className={cn(
                 'flex h-10 w-10 shrink-0 items-center justify-center rounded-lg',
@@ -76,7 +78,7 @@ export default function TransactionsPage() {
       {
         headerName: 'Amount',
         field: 'amount',
-        minWidth: 160,
+        minWidth: 130,
         valueFormatter: ({ data, value }) => {
           const prefix = data?.type === 'EXPENSE' ? '-' : data?.type === 'INCOME' ? '+' : '';
           return `${prefix}${formatCurrency(Number(value ?? 0))}`;
@@ -91,8 +93,8 @@ export default function TransactionsPage() {
       },
       {
         headerName: 'Actions',
-        minWidth: 120,
-        maxWidth: 140,
+        minWidth: 90,
+        maxWidth: 100,
         sortable: false,
         filter: false,
         cellRenderer: ({ data }: { data: Transaction }) => (
@@ -155,14 +157,14 @@ export default function TransactionsPage() {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-6 lg:px-10 py-8 space-y-6">
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+    <div className="w-full max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8 space-y-6">
+      <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary-50 text-primary">
             <ArrowLeftRight className="h-5 w-5" />
           </div>
           <div>
-            <h1 className="text-2xl font-display font-semibold">Transactions</h1>
+            <h1 className="text-xl sm:text-2xl font-display font-semibold">Transactions</h1>
             <p className="mt-1 text-sm text-muted-foreground">
               {selectedPeriod
                 ? `${formatDate(selectedPeriod.startDate)} to ${formatDate(selectedPeriod.endDate)}`
@@ -174,7 +176,7 @@ export default function TransactionsPage() {
           <select
             value={selectedPeriodId}
             onChange={(e) => setSelectedPeriodId(e.target.value)}
-            className="h-10 min-w-64 rounded-lg border border-input bg-card px-3 text-sm"
+            className="h-10 w-full sm:w-auto sm:min-w-64 rounded-lg border border-input bg-card px-3 text-sm"
           >
             {periods.map((period) => (
               <option key={period.id} value={period.id}>
@@ -182,7 +184,7 @@ export default function TransactionsPage() {
               </option>
             ))}
           </select>
-          <Button onClick={() => setShowForm((visible) => !visible)}>
+          <Button onClick={() => setShowForm((visible) => !visible)}   className="w-full sm:w-auto" >
             {showForm ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
             {showForm ? 'Close' : 'Add transaction'}
           </Button>
@@ -210,10 +212,15 @@ export default function TransactionsPage() {
             <p className="p-2 text-sm text-muted-foreground">No transactions in this period yet.</p>
           )}
           {!loading && transactions.length > 0 && (
+            <div className="overflow-x-auto">
             <DataGrid
               rows={transactions}
               columns={columns}
-              height={Math.min(680, 112 + transactions.length * 72)}
+              height={
+                collapsed
+                  ? Math.min(760, 112 + transactions.length * 72)
+                  : Math.min(680, 112 + transactions.length * 72)
+              }
               gridOptions={{
                 getRowClass: ({ data }) =>
                   data
@@ -225,6 +232,7 @@ export default function TransactionsPage() {
                     : '',
               }}
             />
+            </div>
           )}
         </CardContent>
       </Card>
@@ -276,9 +284,9 @@ function TransactionForm({
 
   return (
     <Card>
-      <CardContent className="p-6">
+      <CardContent className="p-4 sm:p-6">
         <form onSubmit={onSubmit} className="space-y-4">
-          <div className="flex gap-2">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
             {(['INCOME', 'EXPENSE', 'TRANSFER'] as TransactionType[]).map((t) => (
               <button
                 type="button"
@@ -294,7 +302,7 @@ function TransactionForm({
             ))}
           </div>
 
-          <div className="grid sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label>Amount</Label>
               <Input type="number" min="0" step="0.01" required value={amount} onChange={(e) => setAmount(e.target.value)} />
@@ -306,7 +314,7 @@ function TransactionForm({
           </div>
 
           {type === 'TRANSFER' ? (
-            <div className="grid sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label>From account</Label>
                 <select required value={bankFromId} onChange={(e) => setBankFromId(e.target.value)} className="h-10 w-full rounded-lg border border-input bg-card px-3 text-sm">
@@ -323,7 +331,7 @@ function TransactionForm({
               </div>
             </div>
           ) : (
-            <div className="grid sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label>Category</Label>
                 <select required value={categoryId} onChange={(e) => setCategoryId(e.target.value)} className="h-10 w-full rounded-lg border border-input bg-card px-3 text-sm">
