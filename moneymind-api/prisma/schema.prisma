@@ -101,6 +101,7 @@ model Bank {
   userId    String
   name      String   // "SBI", "Axis", "Cash", "Savings"
   type      BankType @default(BANK)
+  openingBalance Decimal  @default(0) @db.Decimal(14, 2)
   balance   Decimal  @default(0) @db.Decimal(14, 2)
   color     String   @default("#6366F1")
   icon      String   @default("wallet")

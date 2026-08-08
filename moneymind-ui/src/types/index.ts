@@ -18,6 +18,7 @@ export interface Bank {
   id: string;
   name: string;
   type: BankType;
+  openingBalance: number;
   balance: number;
   color: string;
   icon: string;

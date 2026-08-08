@@ -21,6 +21,7 @@ export class BanksService {
   }
 
   create(userId: string, dto: CreateBankDto) {
+    const openingBalance = dto.openingBalance ?? 0;
     return this.prisma.bank.create({
       data: {
         userId,
@@ -28,7 +29,8 @@ export class BanksService {
         type: (dto.type as any) ?? 'BANK',
         color: dto.color ?? '#6366F1',
         icon: dto.icon ?? 'wallet',
-        balance: dto.openingBalance ?? 0,
+        openingBalance,
+        balance: openingBalance,
         investmentType: dto.investmentType as any,
         notes: dto.notes,
       } as any,

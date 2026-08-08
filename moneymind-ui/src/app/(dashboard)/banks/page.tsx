@@ -49,7 +49,6 @@ export default function BanksPage() {
     setName(bank.name);
     setType(bank.type);
     setColor(bank.color);
-    setOpeningBalance(String(bank.balance));
     setShowForm(true);
     setError(null);
   }
@@ -133,10 +132,40 @@ export default function BanksPage() {
                 </div>
               </div>
 
-              {!editingBank && (
+              {editingBank ? (
+                <div className="grid sm:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label>Opening balance</Label>
+                    <Input
+                      type="text"
+                      value={formatCurrency(Number(editingBank.openingBalance))}
+                      disabled
+                    />
+                    <p className="text-xs text-muted-foreground">
+                      Balance when this account was created.
+                    </p>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label>Current balance</Label>
+                    <Input
+                      type="text"
+                      value={formatCurrency(Number(editingBank.balance))}
+                      disabled
+                    />
+                    <p className="text-xs text-muted-foreground">
+                      Calculated from recorded account activity.
+                    </p>
+                  </div>
+                </div>
+              ) : (
                 <div className="space-y-2">
                   <Label>Opening balance</Label>
-                  <Input type="number" value={openingBalance} onChange={(e) => setOpeningBalance(e.target.value)} />
+                  <Input
+                    type="number"
+                    value={openingBalance}
+                    onChange={(e) => setOpeningBalance(e.target.value)}
+                  />
                 </div>
               )}
 
