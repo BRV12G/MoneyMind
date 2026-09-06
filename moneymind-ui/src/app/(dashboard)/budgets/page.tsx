@@ -64,10 +64,12 @@ export default function BudgetsPage() {
   }
 
   async function persistLimit(categoryId: string, budgetLimit: number | null) {
+    if (!selectedPeriodId) return;
+
     setSavingId(categoryId);
     setError(null);
     try {
-      await budgetsApi.setLimit(categoryId, budgetLimit);
+      await budgetsApi.setLimit(categoryId, selectedPeriodId, budgetLimit);
       const { data } = await budgetsApi.list(selectedPeriodId);
       setRows(data);
       setDrafts(

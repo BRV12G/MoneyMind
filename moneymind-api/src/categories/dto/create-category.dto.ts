@@ -1,4 +1,4 @@
-import { IsHexColor, IsIn, IsNumber, IsOptional, IsPositive, IsString, MinLength } from 'class-validator';
+import { IsHexColor, IsIn, IsOptional, IsString, MinLength } from 'class-validator';
 
 export class CreateCategoryDto {
   @IsString()
@@ -15,9 +15,4 @@ export class CreateCategoryDto {
   @IsOptional()
   @IsString()
   icon?: string;
-
-  @IsOptional()
-  @IsNumber()
-  @IsPositive()
-  budgetLimit?: number;
 }

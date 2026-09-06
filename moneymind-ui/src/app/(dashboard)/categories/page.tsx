@@ -8,7 +8,6 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { formatCurrency } from '@/lib/utils';
 
 const SWATCHES = ['#22C55E', '#EF4444', '#F97316', '#3B82F6', '#EC4899', '#8B5CF6', '#EAB308', '#06B6D4'];
 
@@ -141,11 +140,7 @@ function CategoryGroup({
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-medium truncate">{category.name}</p>
                 <p className="text-xs text-muted-foreground">
-                  {type === 'EXPENSE'
-                    ? category.budgetLimit
-                      ? `Budget limit ${formatCurrency(category.budgetLimit)}`
-                      : 'No budget limit'
-                    : 'Income category'}
+                  {type === 'EXPENSE' ? 'Expense category' : 'Income category'}
                 </p>
               </div>
 
@@ -188,7 +183,6 @@ function CategoryForm({
 }) {
   const [name, setName] = useState(category?.name ?? '');
   const [color, setColor] = useState(category?.color ?? SWATCHES[0]);
-  const [budgetLimit, setBudgetLimit] = useState(category?.budgetLimit ? String(category.budgetLimit) : '');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -200,7 +194,6 @@ function CategoryForm({
       const payload = {
         name,
         color,
-        budgetLimit: type === 'EXPENSE' && budgetLimit ? Number(budgetLimit) : undefined,
       };
 
       if (category) await categoriesApi.update(category.id, payload);
@@ -223,17 +216,6 @@ function CategoryForm({
               <Label>Name</Label>
               <Input required placeholder="e.g. Groceries" value={name} onChange={(e) => setName(e.target.value)} />
             </div>
-            {type === 'EXPENSE' && (
-              <div className="space-y-2">
-                <Label>Budget limit</Label>
-                <Input
-                  type="number"
-                  placeholder="Optional"
-                  value={budgetLimit}
-                  onChange={(e) => setBudgetLimit(e.target.value)}
-                />
-              </div>
-            )}
           </div>
 
           <div className="space-y-2">

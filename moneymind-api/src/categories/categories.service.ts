@@ -28,7 +28,6 @@ export class CategoriesService {
         type: dto.type,
         color: dto.color ?? (dto.type === 'INCOME' ? '#22C55E' : '#F97316'),
         icon: dto.icon ?? 'tag',
-        budgetLimit: dto.budgetLimit,
       },
     });
   }
@@ -41,7 +40,6 @@ export class CategoriesService {
         name: dto.name,
         color: dto.color,
         icon: dto.icon,
-        budgetLimit: dto.budgetLimit,
       },
     });
   }

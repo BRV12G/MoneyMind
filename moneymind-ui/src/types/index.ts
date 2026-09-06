@@ -35,7 +35,6 @@ export interface Category {
   type: CategoryType;
   color: string;
   icon: string;
-  budgetLimit?: number | null;
 }
 
 export type TransactionType = 'INCOME' | 'EXPENSE' | 'TRANSFER';

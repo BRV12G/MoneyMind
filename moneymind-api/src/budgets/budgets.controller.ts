@@ -1,10 +1,14 @@
 import { Body, Controller, Get, Param, Patch, Query, UseGuards } from '@nestjs/common';
-import { IsNumber, IsOptional, Min } from 'class-validator';
+import { IsNumber, IsOptional, IsString, Min, MinLength } from 'class-validator';
 import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import { BudgetsService } from './budgets.service';
 
 class SetLimitDto {
+  @IsString()
+  @MinLength(1)
+  financialPeriodId: string;
+
   @IsOptional()
   @IsNumber()
   @Min(0)
@@ -27,6 +31,6 @@ export class BudgetsController {
     @Param('categoryId') categoryId: string,
     @Body() dto: SetLimitDto,
   ) {
-    return this.budgets.setLimit(userId, categoryId, dto.budgetLimit);
+    return this.budgets.setLimit(userId, categoryId, dto.financialPeriodId, dto.budgetLimit);
   }
 }

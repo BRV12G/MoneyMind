@@ -80,8 +80,8 @@ export const transactionsApi = {
 
 export const budgetsApi = {
   list: (financialPeriodId?: string) => api.get('/budgets', { params: { financialPeriodId } }),
-  setLimit: (categoryId: string, budgetLimit: number | null) =>
-    api.patch(`/budgets/${categoryId}`, { budgetLimit }),
+  setLimit: (categoryId: string, financialPeriodId: string, budgetLimit: number | null) =>
+    api.patch(`/budgets/${categoryId}`, { financialPeriodId, budgetLimit }),
 };
 
 export const goalsApi = {

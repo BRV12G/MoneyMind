@@ -27,9 +27,14 @@ export class BudgetsService {
     });
     const spentMap = new Map(spentByCategory.map((s) => [s.categoryId, Number(s._sum.amount ?? 0)]));
 
+    const budgets = await this.prisma.budget.findMany({
+      where: { userId, financialPeriodId: period.id },
+    });
+    const budgetMap = new Map(budgets.map((b) => [b.categoryId, Number(b.limit)]));
+
     return categories.map((c) => {
       const spent = spentMap.get(c.id) ?? 0;
-      const limit = c.budgetLimit === null ? null : Number(c.budgetLimit);
+      const limit = budgetMap.get(c.id) ?? null;
       return {
         categoryId: c.id,
         categoryName: c.name,
@@ -45,15 +50,43 @@ export class BudgetsService {
     });
   }
 
-  async setLimit(userId: string, categoryId: string, budgetLimit?: number | null) {
+  async setLimit(
+    userId: string,
+    categoryId: string,
+    financialPeriodId: string,
+    budgetLimit?: number | null,
+  ) {
     const category = await this.prisma.category.findFirst({ where: { id: categoryId } });
     if (!category) throw new NotFoundException('Category not found');
     if (category.userId !== userId) throw new ForbiddenException('You cannot update this category');
     if (category.type !== 'EXPENSE') throw new ForbiddenException('Budgets can only be set on expense categories');
 
-    return this.prisma.category.update({
-      where: { id: categoryId },
-      data: { budgetLimit: budgetLimit ?? null },
+    const period = await this.periods.findOne(userId, financialPeriodId);
+
+    if (budgetLimit === null || budgetLimit === undefined) {
+      await this.prisma.budget.deleteMany({
+        where: { userId, categoryId, financialPeriodId: period.id },
+      });
+      return { categoryId, financialPeriodId: period.id, limit: null };
+    }
+
+    return this.prisma.budget.upsert({
+      where: {
+        userId_categoryId_financialPeriodId: {
+          userId,
+          categoryId,
+          financialPeriodId: period.id,
+        },
+      },
+      create: {
+        userId,
+        categoryId,
+        financialPeriodId: period.id,
+        limit: budgetLimit,
+      },
+      update: {
+        limit: budgetLimit,
+      },
     });
   }
 }
